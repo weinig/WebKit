@@ -28,6 +28,7 @@
 #include "CachedImage.h"
 #include "CachedImageClient.h"
 #include "CachedResourceHandle.h"
+#include "ParsedImageURL.h"
 #include "StyleImage.h"
 #include <wtf/CheckedPtr.h>
 #include <wtf/OptionSet.h>
@@ -158,7 +159,8 @@ private:
     ImageDrawResult drawSVGResource(GraphicsContext&, const ReferencedSVGResource&, const ImageDrawDescriptor&, const FloatRect& destination, const FloatRect& source) const;
     ImageDrawResult drawSVGResourceAsPattern(GraphicsContext&, const ReferencedSVGResource&, const ImageDrawDescriptor&, const FloatSize&, const FloatRect& destination, const FloatRect& tile, const AffineTransform&, const FloatPoint& phase, const FloatSize& spacing) const;
 
-    URL m_url;
+    const URL m_url;
+    mutable std::optional<ParsedImageURL> m_parsedURL;
     const Ref<CSSImageValue> m_cssValue;
     const OptionSet<SVGReferencingMode> m_referencingModes;
     bool m_isPending { true };

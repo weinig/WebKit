@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html class="reftest-wait">
+<meta charset="utf-8">
+<title>Changing only the fragment of an image's URL changes the SVG view it draws</title>
+<link rel="author" title="Sam Weinig" href="mailto:sam@webkit.org">
+<link rel="help" href="https://svgwg.org/svg2-draft/linking.html#SVGFragmentIdentifiersDefinitions">
+<link rel="help" href="https://html.spec.whatwg.org/multipage/images.html#update-the-image-data">
+<link rel="match" href="svg-image-view-fragment-change-ref.html">
+<style>
+  img, input, video, svg { display: block; width: 100px; height: 100px; margin-bottom: 10px; }
+</style>
+<img id="src" src="support/red-green-views.svg#red">
+<img id="srcset" srcset="support/red-green-views.svg#red 1x">
+<input id="input" type="image" src="support/red-green-views.svg#red">
+<svg><image id="image" width="100" height="100" href="support/red-green-views.svg#red"/></svg>
+<video id="video" poster="support/red-green-views.svg#red"></video>
+<script>
+const greenURL = "support/red-green-views.svg#green";
+const nextFrame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+const loaded = element => new Promise(resolve => element.addEventListener("load", resolve, { once: true }));
+
+window.onload = async () => {
+  await nextFrame();
+  const imagesLoaded = Promise.all([loaded(src), loaded(srcset)]);
+  src.src = greenURL;
+  srcset.srcset = greenURL + " 1x";
+  input.src = greenURL;
+  image.setAttribute("href", greenURL);
+  video.poster = greenURL;
+  await imagesLoaded;
+  await nextFrame();
+  document.documentElement.classList.remove("reftest-wait");
+};
+</script>
+</html>

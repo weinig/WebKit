@@ -288,6 +288,10 @@ void ImageLoader::updateFromElement(RelevantMutation relevantMutation)
         } else
             imageURL = document->encodingParseURL(attr);
         m_pendingURL = attr;
+
+        // If only the fragment changed, the CachedImage can stay the same. Don't reuse m_styleImage for it, since it has the old URL.
+        if (m_styleImage && protect(m_styleImage)->url().resolved != imageURL)
+            m_styleImage = nullptr;
     }
     ResourceRequest resourceRequest(WTF::move(imageURL));
     resourceRequest.setInspectorInitiatorNodeIdentifier(InspectorInstrumentation::identifierForNode(element));
@@ -418,7 +422,7 @@ void ImageLoader::didUpdateCachedImage(RelevantMutation relevantMutation, RefPtr
             oldImage->removeClient(*this);
             updateRenderer();
         }
-    } else if (pixelDensityChanged)
+    } else
         updateRenderer();
 
     withImageRenderer([](auto& renderer) {

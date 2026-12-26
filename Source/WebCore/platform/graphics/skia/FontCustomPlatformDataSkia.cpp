@@ -91,24 +91,14 @@ FontPlatformData FontCustomPlatformData::fontPlatformData(const FontDescription&
             variationsToBeApplied.append({ SkSetFourByteTag(tag[0], tag[1], tag[2], tag[3]), iterator->value.clamp(value) });
         };
 
-        float weight = description.weight();
-        if (auto weightValue = fontCreationContext.fontFaceCapabilities().weight)
-            weight = std::max(std::min(weight, static_cast<float>(weightValue->maximum)), static_cast<float>(weightValue->minimum));
-        applyVariation(FontVariationAxisTag::wght, weight);
-
-        float width = description.width();
-        if (auto widthValue = fontCreationContext.fontFaceCapabilities().width)
-            width = std::max(std::min(width, static_cast<float>(widthValue->maximum)), static_cast<float>(widthValue->minimum));
-        applyVariation(FontVariationAxisTag::wdth, width);
-
-        if (variationStyleAxis(description, fontCreationContext.fontFaceCapabilities()) == FontStyleAxis::ital)
+        auto axisValues = fontCreationContext.axisValues().value_or(description.axisValues());
+        applyVariation(FontVariationAxisTag::wght, axisValues.weight);
+        applyVariation(FontVariationAxisTag::wdth, axisValues.width);
+        if (axisValues.slopeAxis == FontStyleAxis::ital)
             applyVariation(FontVariationAxisTag::ital, 1);
         else {
-            float slope = description.fontStyleSlope().value_or(normalItalicValue());
-            if (auto slopeValue = fontCreationContext.fontFaceCapabilities().slope)
-                slope = std::max(std::min(slope, static_cast<float>(slopeValue->maximum)), static_cast<float>(slopeValue->minimum));
             // The 'slnt' axis is positive counter-clockwise; a CSS oblique angle is positive clockwise.
-            applyVariation(FontVariationAxisTag::slnt, -slope);
+            applyVariation(FontVariationAxisTag::slnt, -axisValues.slope);
         }
 
         if (description.opticalSizing() == FontOpticalSizing::Auto)

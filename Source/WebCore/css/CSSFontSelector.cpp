@@ -489,7 +489,7 @@ FontRanges CSSFontSelector::fontRangesForFamily(const FontCascadeDescription& fo
     if (!resolveGenericFamilyFirst)
         resolveAndAssignGenericFamily();
 
-    auto font = protect(FontCache::forCurrentThread())->fontForFamily(*fontDescriptionForLookup, familyForLookup, { WTF::move(alternatesFeatures), { }, fontPaletteValues, 1.0 });
+    auto font = protect(FontCache::forCurrentThread())->fontForFamily(*fontDescriptionForLookup, familyForLookup, { WTF::move(alternatesFeatures), fontPaletteValues });
     if (document && document->settings().webAPIStatisticsEnabled())
         ResourceLoadObserver::singleton().logFontLoad(*document, familyForLookup.string(), !!font);
     return { FontRanges { WTF::move(font) }, isGenericFontFamily };

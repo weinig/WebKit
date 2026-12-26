@@ -87,11 +87,18 @@ class FontCreationContext {
 public:
     FontCreationContext() = default;
 
-    FontCreationContext(FontFeatureSettings&& features, const FontSelectionSpecifiedCapabilities& fontFaceCapabilities, const FontPaletteValues& fontPaletteValues, float sizeAdjust, const FontMetricsOverrides& metricsOverrides = { })
-        : m_fontFaceCapabilities(fontFaceCapabilities)
+    FontCreationContext(FontFeatureSettings&& features, const FontAxisValues& axisValues, const FontSelectionSpecifiedCapabilities& fontFaceCapabilities, const FontPaletteValues& fontPaletteValues, float sizeAdjust, const FontMetricsOverrides& metricsOverrides = { })
+        : m_axisValues(axisValues)
+        , m_fontFaceCapabilities(fontFaceCapabilities)
     {
         if (!features.isEmpty() || fontPaletteValues || sizeAdjust != 1.0 || !metricsOverrides.isNormal())
             m_rareData = FontCreationContextRareData::create(WTF::move(features), fontPaletteValues, sizeAdjust, metricsOverrides);
+    }
+
+    FontCreationContext(FontFeatureSettings&& features, const FontPaletteValues& fontPaletteValues)
+    {
+        if (!features.isEmpty() || fontPaletteValues)
+            m_rareData = FontCreationContextRareData::create(WTF::move(features), fontPaletteValues, 1.0, { });
     }
 
     const FontFeatureSettings* features() const
@@ -109,6 +116,11 @@ public:
         return m_rareData ? m_rareData->metricsOverrides() : FontMetricsOverrides { };
     }
 
+    const std::optional<FontAxisValues>& axisValues() const LIFETIME_BOUND
+    {
+        return m_axisValues;
+    }
+
     const FontSelectionSpecifiedCapabilities& fontFaceCapabilities() const LIFETIME_BOUND
     {
         return m_fontFaceCapabilities;
@@ -121,11 +133,13 @@ public:
 
     bool operator==(const FontCreationContext& other) const
     {
-        return m_fontFaceCapabilities == other.m_fontFaceCapabilities
+        return m_axisValues == other.m_axisValues
+            && m_fontFaceCapabilities == other.m_fontFaceCapabilities
             && arePointingToEqualData(m_rareData, other.m_rareData);
     }
 
 private:
+    std::optional<FontAxisValues> m_axisValues;
     FontSelectionSpecifiedCapabilities m_fontFaceCapabilities;
     RefPtr<FontCreationContextRareData> m_rareData;
 };
@@ -134,6 +148,7 @@ inline void add(Hasher& hasher, const FontCreationContext& fontCreationContext)
 {
     if (fontCreationContext.features())
         add(hasher, *fontCreationContext.features());
+    add(hasher, fontCreationContext.axisValues());
     add(hasher, fontCreationContext.fontFaceCapabilities());
     if (fontCreationContext.fontPaletteValues())
         add(hasher, *fontCreationContext.fontPaletteValues());

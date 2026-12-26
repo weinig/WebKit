@@ -78,7 +78,7 @@ private:
         Everything,
     };
 
-    void modifyFromContext(CFMutableDictionaryRef attributes, const FontDescription&, const FontCreationContext&, ApplyTraitsVariations, float weight, float width, float slope, CGFloat size, const OpticalSizingType&) const;
+    void modifyFromContext(CFMutableDictionaryRef attributes, const FontDescription&, const FontCreationContext&, ApplyTraitsVariations, float weight, float width, float slope, FontStyleAxis, CGFloat size, const OpticalSizingType&) const;
     void addAttributesForFontPalettes(CFMutableDictionaryRef attributes, const FontPalette&, const FontPaletteValues*) const;
     RetainPtr<CFDataRef> copyColorPaletteTable() const;
 

@@ -805,6 +805,37 @@ NODELETE static Font::Visibility visibility(CSSFontFace::Status status, CSSFontF
     }
 }
 
+// The slnt variation implements oblique values and ital=1 implements italic values. WebKit treats italic as a synonym
+// for oblique, which css-fonts-4 permits ("User agents may treat italic as a synonym for oblique"),
+// so when italic is requested against a face that exposes its slope on the 'slnt' axis (an
+// oblique-angle @font-face, no 'ital' axis) and no synthetic oblique applies, drive the 'slnt' axis
+// rather than the absent 'ital' axis.
+static FontStyleAxis resolveSlopeAxis(const FontDescription& fontDescription, const FontSelectionSpecifiedCapabilities& capabilities)
+{
+    auto axis = fontDescription.fontStyleAxis();
+    if (axis != FontStyleAxis::ital || capabilities.faceAxis != FontStyleAxis::slnt)
+        return axis;
+    bool willSynthesizeOblique = fontDescription.allowsItalicOrObliqueFontSynthesisStyle()
+        && capabilities.slope && !isItalic(capabilities.slope->maximum);
+    return willSynthesizeOblique ? axis : FontStyleAxis::slnt;
+}
+
+// https://drafts.csswg.org/css-fonts-4/#apply-font-matching-variations
+static FontAxisValues resolveAxisValues(const FontDescription& fontDescription, const FontSelectionSpecifiedCapabilities& capabilities)
+{
+    auto clamp = [](FontSelectionValue value, const std::optional<FontSelectionRange>& range) {
+        return range ? std::clamp(value, range->minimum, range->maximum) : value;
+    };
+
+    auto values = fontDescription.axisValues();
+    return {
+        .weight = clamp(values.weight, capabilities.weight),
+        .width = clamp(values.width, capabilities.width),
+        .slope = clamp(values.slope, capabilities.slope),
+        .slopeAxis = resolveSlopeAxis(fontDescription, capabilities),
+    };
+}
+
 RefPtr<Font> CSSFontFace::font(const FontDescription& fontDescription, bool syntheticBold, bool syntheticItalic, ExternalResourceDownloadPolicy policy, const FontPaletteValues& fontPaletteValues, const FontFeatureSettings& alternatesFeatures)
 {
     if (computeFailureState())
@@ -836,7 +867,8 @@ RefPtr<Font> CSSFontFace::font(const FontDescription& fontDescription, bool synt
         case CSSFontFaceSource::Status::Success: {
             auto features = m_featureSettings;
             features.insert(alternatesFeatures);
-            FontCreationContext fontCreationContext { WTF::move(features), m_fontSelectionCapabilities, fontPaletteValues, m_sizeAdjust, m_metricsOverrides };
+            // FIXME: Implement the font-named-instance and font-variation-settings descriptors.
+            FontCreationContext fontCreationContext { WTF::move(features), resolveAxisValues(fontDescription, m_fontSelectionCapabilities), m_fontSelectionCapabilities, fontPaletteValues, m_sizeAdjust, m_metricsOverrides };
             if (auto result = source->font(fontDescription, syntheticBold, syntheticItalic, fontCreationContext))
                 return result;
             break;

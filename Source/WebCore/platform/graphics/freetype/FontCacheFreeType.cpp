@@ -562,25 +562,13 @@ String buildVariationSettings(FT_Face face, const FontDescription& fontDescripti
 
     VariationsMap variationsToBeApplied;
 
-    auto fontSelectionRequest = fontDescription.fontSelectionRequest();
-    float weight = fontSelectionRequest.weight;
-    float width = fontSelectionRequest.width;
-    float slope = fontSelectionRequest.slope.value_or(normalItalicValue());
-    auto fontStyleAxis = variationStyleAxis(fontDescription, fontCreationContext.fontFaceCapabilities());
-
-    if (auto weightValue = fontCreationContext.fontFaceCapabilities().weight)
-        weight = std::max(std::min(weight, static_cast<float>(weightValue->maximum)), static_cast<float>(weightValue->minimum));
-    if (auto widthValue = fontCreationContext.fontFaceCapabilities().width)
-        width = std::max(std::min(width, static_cast<float>(widthValue->maximum)), static_cast<float>(widthValue->minimum));
-    if (auto slopeValue = fontCreationContext.fontFaceCapabilities().slope)
-        slope = std::max(std::min(slope, static_cast<float>(slopeValue->maximum)), static_cast<float>(slopeValue->minimum));
-
-    variationsToBeApplied.set(FontVariationAxisTag::wght, weight);
-    variationsToBeApplied.set(FontVariationAxisTag::wdth, width);
-    if (fontStyleAxis == FontStyleAxis::ital)
+    auto axisValues = fontCreationContext.axisValues().value_or(fontDescription.axisValues());
+    variationsToBeApplied.set(FontVariationAxisTag::wght, axisValues.weight);
+    variationsToBeApplied.set(FontVariationAxisTag::wdth, axisValues.width);
+    if (axisValues.slopeAxis == FontStyleAxis::ital)
         variationsToBeApplied.set(FontVariationAxisTag::ital, 1);
     else
-        variationsToBeApplied.set(FontVariationAxisTag::slnt, -slope); // The 'slnt' axis is positive counter-clockwise; a CSS oblique angle is positive clockwise.
+        variationsToBeApplied.set(FontVariationAxisTag::slnt, -axisValues.slope); // The 'slnt' axis is positive counter-clockwise; a CSS oblique angle is positive clockwise.
 
     auto applyVariation = [&](const FontTag& tag, float value) {
         auto iterator = defaultValues.find(tag);

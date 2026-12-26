@@ -328,6 +328,20 @@ inline void add(Hasher& hasher, const FontSelectionRequest& request)
     add(hasher, request.weight, request.width, request.slope, std::to_underlying(request.slopeAxis), request.penalizeObliqueFontSelection);
 }
 
+struct FontAxisValues {
+    FontSelectionValue weight;
+    FontSelectionValue width;
+    FontSelectionValue slope;
+    FontStyleAxis slopeAxis { FontStyleAxis::normal };
+
+    bool operator==(const FontAxisValues&) const = default;
+};
+
+inline void add(Hasher& hasher, const FontAxisValues& values)
+{
+    add(hasher, values.weight, values.width, values.slope, std::to_underlying(values.slopeAxis));
+}
+
 struct FontSelectionCapabilities {
     using Range = FontSelectionRange;
 

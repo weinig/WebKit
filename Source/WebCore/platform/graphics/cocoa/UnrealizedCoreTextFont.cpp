@@ -253,14 +253,12 @@ void UnrealizedCoreTextFont::applyVariations(CFMutableDictionaryRef attributes, 
     CFDictionarySetValue(attributes, kCTFontVariationAttribute, variationDictionary.get());
 }
 
-void UnrealizedCoreTextFont::modifyFromContext(CFMutableDictionaryRef attributes, const FontDescription& fontDescription, const FontCreationContext& fontCreationContext, ApplyTraitsVariations applyTraitsVariations, float weight, float width, float slope, CGFloat size, const OpticalSizingType& opticalSizingType) const
+void UnrealizedCoreTextFont::modifyFromContext(CFMutableDictionaryRef attributes, const FontDescription& fontDescription, const FontCreationContext& fontCreationContext, ApplyTraitsVariations applyTraitsVariations, float weight, float width, float slope, FontStyleAxis fontStyleAxis, CGFloat size, const OpticalSizingType& opticalSizingType) const
 {
-    auto fontStyleAxis = variationStyleAxis(fontDescription, fontCreationContext.fontFaceCapabilities());
     const auto& variations = fontDescription.variationSettings();
 
     FontFeatureSettings featuresToBeApplied;
 
-    // The order of the variations is described at https://drafts.csswg.org/css-fonts-4/#feature-variation-precedence
     VariationsMap variationsToBeApplied;
 
     // The system font is somewhat magical. Don't mess with its variations.
@@ -272,10 +270,6 @@ void UnrealizedCoreTextFont::modifyFromContext(CFMutableDictionaryRef attributes
         else
             variationsToBeApplied.set(FontVariationAxisTag::slnt, -slope);
     }
-
-    // FIXME: Implement font-named-instance
-
-    // FIXME: Implement the font-variation-settings descriptor inside @font-face
 
     if (auto* features = fontCreationContext.features())
         featuresToBeApplied.insert(*features);
@@ -300,17 +294,11 @@ void UnrealizedCoreTextFont::modifyFromContext(const FontDescription& fontDescri
     m_applyTraitsVariations = applyTraitsVariations;
 
     if (m_applyTraitsVariations == ApplyTraitsVariations::Yes) {
-        auto fontSelectionRequest = fontDescription.fontSelectionRequest();
-        m_weight = fontSelectionRequest.weight;
-        m_width = fontSelectionRequest.width;
-        m_slope = fontSelectionRequest.slope.value_or(normalItalicValue());
-        m_fontStyleAxis = variationStyleAxis(fontDescription, fontCreationContext.fontFaceCapabilities());
-        if (auto weightValue = fontCreationContext.fontFaceCapabilities().weight)
-            m_weight = std::max(std::min(m_weight, static_cast<float>(weightValue->maximum)), static_cast<float>(weightValue->minimum));
-        if (auto widthValue = fontCreationContext.fontFaceCapabilities().width)
-            m_width = std::max(std::min(m_width, static_cast<float>(widthValue->maximum)), static_cast<float>(widthValue->minimum));
-        if (auto slopeValue = fontCreationContext.fontFaceCapabilities().slope)
-            m_slope = std::max(std::min(m_slope, static_cast<float>(slopeValue->maximum)), static_cast<float>(slopeValue->minimum));
+        auto axisValues = fontCreationContext.axisValues().value_or(fontDescription.axisValues());
+        m_weight = axisValues.weight;
+        m_width = axisValues.width;
+        m_slope = axisValues.slope;
+        m_fontStyleAxis = axisValues.slopeAxis;
         if (shouldEnhanceTextLegibility && fontTypeForPreparation == FontTypeForPreparation::SystemFont) {
             auto ctWeight = denormalizeCTWeight(m_weight);
             ctWeight = CTFontGetAccessibilityBoldWeightOfWeight(ctWeight);
@@ -330,7 +318,7 @@ void UnrealizedCoreTextFont::modifyFromContext(const FontDescription& fontDescri
         m_opticalSizingType = OpticalSizingType::JustVariation;
 
     modify([&](CFMutableDictionaryRef attributes) {
-        modifyFromContext(attributes, fontDescription, fontCreationContext, m_applyTraitsVariations, m_weight, m_width, m_slope, m_size, m_opticalSizingType);
+        modifyFromContext(attributes, fontDescription, fontCreationContext, m_applyTraitsVariations, m_weight, m_width, m_slope, m_fontStyleAxis, m_size, m_opticalSizingType);
     });
 }
 

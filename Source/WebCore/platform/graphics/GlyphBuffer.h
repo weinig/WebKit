@@ -43,7 +43,8 @@
 
 namespace WebCore {
 
-static const constexpr GlyphBufferGlyph deletedGlyph = 0xFFFF;
+static constexpr GlyphBufferGlyph deletedGlyph = 0xFFFF;
+static constexpr GlyphBufferGlyph missingGlyph = 0;
 static constexpr unsigned glyphBufferInlineCapacity = 64;
 
 class Font;
@@ -153,6 +154,9 @@ public:
 
     void reverse(unsigned from, unsigned length)
     {
+        if (!length)
+            return;
+
         for (unsigned i = from, end = from + length - 1; i < end; ++i, --end)
             swap(i, end);
     }

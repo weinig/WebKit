@@ -63,14 +63,14 @@ static ShapedGlyphRun missingGlyphRun(const Font& primaryFont, std::span<const c
     glyphs.reserveInitialCapacity(end - begin);
     advances.reserveInitialCapacity(end - begin);
     stringIndices.reserveInitialCapacity(end - begin);
-    FloatSize missingGlyphAdvance { primaryFont.widthForGlyph(0), 0 };
+    FloatSize missingGlyphAdvance { primaryFont.widthForGlyph(missingGlyph), 0 };
     unsigned characterIndex = begin;
     for (auto character : StringView { characters.subspan(begin, end - begin) }.codePoints()) {
         // https://drafts.csswg.org/css-text-3/#white-space-processing
         // "Unsupported Default_ignorable characters must be ignored for text rendering."
         // They still need a glyph, so that they aren't treated as part of the previous character's glyph.
         bool isIgnored = isCharacterWhoseGlyphsShouldBeDeletedForTextRendering(character);
-        glyphs.append(isIgnored ? deletedGlyph : 0);
+        glyphs.append(isIgnored ? deletedGlyph : missingGlyph);
         advances.append(isIgnored ? FloatSize { } : missingGlyphAdvance);
         stringIndices.append(characterIndex);
         characterIndex += U16_LENGTH(character);
@@ -265,7 +265,7 @@ ShapedText ComplexTextBuilder::buildFromGlyphRuns(const FontCascade& fontCascade
                 replaceGlyph(deletedGlyph);
             } else if (isVisibleControlCharacter(character)) {
                 // Let's assume that .notdef is visible.
-                replaceGlyph(0);
+                replaceGlyph(missingGlyph);
                 advance.setWidth(font->widthForGlyph(glyph));
             } else if (character == zeroWidthNonJoiner) {
                 // zeroWidthNonJoiner is rendered as deletedGlyph for compatibility with other engines: https://bugs.webkit.org/show_bug.cgi?id=285959

@@ -1,0 +1,27 @@
+<!DOCTYPE html><!-- webkit-test-runner [ AttachmentElementEnabled=true AttachmentWideLayoutEnabled=true ] -->
+<html>
+<head>
+<meta charset="utf-8">
+<script src="../../../resources/testharness.js"></script>
+<script src="../../../resources/testharnessreport.js"></script>
+</head>
+<body>
+<div id="container"></div>
+<script>
+test(() => {
+    const attachment = document.createElement("attachment");
+    attachment.setAttribute("title", "Title");
+    attachment.style.zoom = 2;
+    container.appendChild(attachment);
+
+    const initialRect = attachment.getBoundingClientRect();
+    for (const margin of ["1px", "2px", "3px"]) {
+        attachment.style.margin = margin;
+        const rect = attachment.getBoundingClientRect();
+        assert_equals(rect.width, initialRect.width, `width with a margin of ${margin}`);
+        assert_equals(rect.height, initialRect.height, `height with a margin of ${margin}`);
+    }
+}, "Layout does not change the size of a zoomed attachment");
+</script>
+</body>
+</html>

@@ -1065,9 +1065,11 @@ void RenderReplaced::layoutShadowContent(const LayoutSize& oldSize)
         LayoutStateMaintainer statePusher(*this, locationOffset(), isTransformed() || hasReflection() || writingMode().isBlockFlipped());
         renderBox->setLocation(LayoutPoint(borderLeft(), borderTop()) + LayoutSize(paddingLeft(), paddingTop()));
 
-        auto logicalSize = renderBox->isHorizontalWritingMode() ? newSize : newSize.transposedSize();
-        renderBox->setOverridingBorderBoxLogicalWidth(renderBox->adjustBorderBoxLogicalWidthForBoxSizing(logicalSize.width()));
-        renderBox->setOverridingBorderBoxLogicalHeight(renderBox->adjustBorderBoxLogicalHeightForBoxSizing(logicalSize.height()));
+        if (!shadowContentSizesItself(renderBox)) {
+            auto logicalSize = renderBox->isHorizontalWritingMode() ? newSize : newSize.transposedSize();
+            renderBox->setOverridingBorderBoxLogicalWidth(renderBox->adjustBorderBoxLogicalWidthForBoxSizing(logicalSize.width()));
+            renderBox->setOverridingBorderBoxLogicalHeight(renderBox->adjustBorderBoxLogicalHeightForBoxSizing(logicalSize.height()));
+        }
 
         renderBox->setNeedsLayout(MarkingBehavior::OnlyThis);
         renderBox->layout();

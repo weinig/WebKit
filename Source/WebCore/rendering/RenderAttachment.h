@@ -60,7 +60,7 @@ private:
     NaturalDimensions zoomedNaturalDimensions() const final;
 
     LayoutSize layoutWideLayoutAttachmentOnly();
-    void layoutShadowContent(const LayoutSize&) override;
+    bool shadowContentSizesItself(const RenderBox&) const final;
 
     bool shouldDrawSelectionTint() const final { return false; }
     void setSelectionState(HighlightState) final;

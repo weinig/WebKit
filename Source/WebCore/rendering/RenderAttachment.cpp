@@ -37,10 +37,8 @@
 #include "NaturalDimensions.h"
 #include "PaintDispatcher.h"
 #include "RenderBoxInlines.h"
-#include "RenderChildIterator.h"
 #include "RenderObjectInlines.h"
 #include "RenderTheme.h"
-#include "StyleComputedStyle+SettersInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/URL.h>
 
@@ -80,11 +78,13 @@ LayoutSize RenderAttachment::layoutWideLayoutAttachmentOnly()
 
 void RenderAttachment::layout()
 {
+    auto oldSize = contentBoxRect().size();
+
     if (auto size = layoutWideLayoutAttachmentOnly(); !size.isEmpty()) {
         setNaturalSize(size);
         RenderReplaced::layout();
         if (hasShadowContent())
-            layoutShadowContent(naturalSizeWithDefaultObjectSizeFallback());
+            layoutShadowContent(oldSize);
         return;
     }
 
@@ -100,7 +100,7 @@ void RenderAttachment::layout()
     RenderReplaced::layout();
     
     if (hasShadowContent())
-        layoutShadowContent(newNaturalSize);
+        layoutShadowContent(oldSize);
 }
 
 bool RenderAttachment::shouldDrawBorder() const
@@ -136,15 +136,10 @@ void RenderAttachment::paintReplaced(PaintInfo& paintInfo, const LayoutPoint& of
     theme().paint(*this, paintInfo, paintRect);
 }
 
-void RenderAttachment::layoutShadowContent(const LayoutSize& size)
+bool RenderAttachment::shadowContentSizesItself(const RenderBox& renderBox) const
 {
-    for (CheckedRef renderBox : childrenOfType<RenderBox>(*this)) {
-        CheckedRef style = renderBox->mutableStyle();
-        style->setHeight(Style::PreferredSize::Fixed { size.height() });
-        style->setWidth(Style::PreferredSize::Fixed { size.width() });
-        renderBox->setNeedsLayout(MarkingBehavior::OnlyThis);
-        renderBox->layout();
-    }
+    // The natural size of the attachment comes from the size of this container.
+    return renderBox.element() && renderBox.element() == attachmentElement().wideLayoutShadowContainer();
 }
 
 bool RenderAttachment::paintWideLayoutAttachmentOnly(const PaintInfo& paintInfo, const LayoutPoint& offset) const

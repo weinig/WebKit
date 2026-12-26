@@ -26,6 +26,7 @@
 #include "config.h"
 #include "LayoutIntegrationLineLayout.h"
 
+#include "AXObjectCache.h"
 #include "BlockFormattingState.h"
 #include "BlockLayoutState.h"
 #include "BlockPainter.h"
@@ -719,6 +720,23 @@ std::optional<LayoutRect> LineLayout::layout(RenderBlockFlow::MarginInfo& margin
     return isPartialLayout ? std::optional { LayoutRect { repaintRect } } : std::nullopt;
 }
 
+#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
+static void updateAccessibilityTextRuns(const Document& document, const InlineDisplay::Boxes& newBoxes)
+{
+    CheckedPtr cache = document.existingAXObjectCache();
+    if (!cache)
+        return;
+
+    const Layout::Box* previousLayoutBox = nullptr;
+    for (auto& box : newBoxes) {
+        if (box.isInlineBox() || &box.layoutBox() == previousLayoutBox)
+            continue;
+        previousLayoutBox = &box.layoutBox();
+        cache->onTextRunsChanged(*box.layoutBox().rendererForIntegration());
+    }
+}
+#endif
+
 FloatRect LineLayout::constructContent(Layout::BlockFormattingState& parentBlockFormattingState, const Layout::InlineLayoutState& inlineLayoutState, std::unique_ptr<Layout::InlineLayoutResult>&& layoutResult)
 {
     CheckedRef inlineContent = ensureInlineContent();
@@ -726,6 +744,10 @@ FloatRect LineLayout::constructContent(Layout::BlockFormattingState& parentBlock
     inlineContent->setContentFitsWithinMaximumLines(layoutResult && layoutResult->lineClamp.contentFitsWithinMaximumLines);
     auto layoutInfoForTesting = collectLayoutInfoForTesting(layoutResult.get());
     auto isFullLayout = !layoutResult || layoutResult->range == Layout::InlineLayoutResult::Range::Full;
+#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
+    if (layoutResult)
+        updateAccessibilityTextRuns(flow().document(), layoutResult->displayContent.boxes);
+#endif
     auto damagedRect = InlineContentBuilder { flow() }.build(WTF::move(layoutResult), inlineContent, m_lineDamage.get());
     if (layoutInfoForTesting) [[unlikely]]
         setLayoutInfoForTesting(WTF::move(layoutInfoForTesting));

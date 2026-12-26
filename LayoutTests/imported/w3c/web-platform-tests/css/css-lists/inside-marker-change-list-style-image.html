@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html class="reftest-wait">
+<meta charset="utf-8">
+<title>Changing list-style-image changes what an inside marker shows</title>
+<link rel="author" title="Sam Weinig" href="mailto:sam@webkit.org">
+<link rel="help" href="https://drafts.csswg.org/css-lists-3/#image-markers">
+<link rel="match" href="inside-marker-change-list-style-image-ref.html">
+<link rel="preload" as="image" href="resources/green-20.png">
+<link rel="preload" as="image" href="resources/blue-20.png">
+<style>
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: disc inside;
+  font-size: 20px;
+}
+.green { list-style-image: url(resources/green-20.png); }
+.blue { list-style-image: url(resources/blue-20.png); }
+</style>
+<ul>
+  <li data-class="green">disc to image</li>
+  <li class="green">image to disc</li>
+  <li class="green" data-class="blue">image to another image</li>
+</ul>
+<script>
+window.onload = () => {
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    for (const item of document.querySelectorAll("li"))
+      item.className = item.dataset.class ?? "";
+    requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove("reftest-wait")));
+  }));
+};
+</script>
+</html>

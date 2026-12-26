@@ -129,7 +129,7 @@ void RenderTreeBuilder::List::updateItemMarker(RenderListItem& listItemRenderer)
     auto shouldBuildInlineMarker = newStyle->listStylePosition() == ListStylePosition::Inside;
 
     if (WeakPtr inlineMarker = listItemRenderer.markerRenderer(); inlineMarker && !listItemRenderer.outsideMarker()) {
-        auto contentChanged = inlineMarker->style().content() != newStyle->content();
+        auto contentChanged = inlineMarker->style().content() != newStyle->content() || inlineMarker->style().listStyleImage() != newStyle->listStyleImage();
         if (shouldBuildInlineMarker && !contentChanged) {
             CheckedRef inlineMarkerRenderer = *inlineMarker;
             adjustStyleForInlineMarker(newStyle);

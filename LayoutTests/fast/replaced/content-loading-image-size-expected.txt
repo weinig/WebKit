@@ -1,0 +1,13 @@
+
+
+PASS url: no size while loading
+PASS image-set: no size while loading
+PASS filter: no size while loading
+PASS cross-fade: no size while loading
+PASS cross-fade-gradient: no size while loading
+PASS url: natural size once loaded
+PASS image-set: natural size once loaded
+PASS filter: natural size once loaded
+PASS cross-fade: natural size once loaded
+PASS cross-fade-gradient: natural size once loaded
+

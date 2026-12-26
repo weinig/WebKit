@@ -1013,6 +1013,7 @@ CSSConstrainedDynamicRangeLimitEnabled:
 
 CSSContentReplacementForBeforeAfterEnabled:
   type: bool
+  webcoreOnChange: renderTreeSettingChanged
   category: css
   status: internal
   humanReadableName: "CSS content replacement on ::before/::after"

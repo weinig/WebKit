@@ -39,6 +39,7 @@ struct RenderTreePageSettings {
     bool coreMathMLDeprecateLegacyMathvariant { false };
     bool coreMathMLEnabled { false };
     bool cssAlignmentBaselineOnInlineBoxesEnabled { false };
+    bool cssContentReplacementForBeforeAfterEnabled { false };
     bool cssMarkerContentEnabled { false };
     bool cssScrollAnchoringEnabled { false };
     bool fixedBackgroundsPaintRelativeToDocument { false };

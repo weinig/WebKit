@@ -798,6 +798,7 @@ RenderTreePageSettings RenderTreeUpdater::pageSettings(const Document& document)
         .coreMathMLDeprecateLegacyMathvariant = settings.coreMathMLDeprecateLegacyMathvariant(),
         .coreMathMLEnabled = settings.coreMathMLEnabled(),
         .cssAlignmentBaselineOnInlineBoxesEnabled = settings.cssAlignmentBaselineOnInlineBoxesEnabled(),
+        .cssContentReplacementForBeforeAfterEnabled = settings.cssContentReplacementForBeforeAfterEnabled(),
         .cssMarkerContentEnabled = settings.cssMarkerContentEnabled(),
         .cssScrollAnchoringEnabled = settings.cssScrollAnchoringEnabled(),
         .fixedBackgroundsPaintRelativeToDocument = settings.fixedBackgroundsPaintRelativeToDocument(),

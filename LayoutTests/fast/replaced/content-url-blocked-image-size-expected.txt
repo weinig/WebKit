@@ -1,0 +1,11 @@
+CONSOLE MESSAGE: Refused to load square-blue-100x100.png because it does not appear in the img-src directive of the Content Security Policy.
+CONSOLE MESSAGE: Refused to load square-blue-100x100.png because it does not appear in the img-src directive of the Content Security Policy.
+CONSOLE MESSAGE: Refused to load square-blue-100x100.png because it does not appear in the img-src directive of the Content Security Policy.
+CONSOLE MESSAGE: Refused to load square-blue-100x100.png because it does not appear in the img-src directive of the Content Security Policy.
+
+
+PASS url: a blocked image has no size
+PASS image-set: a blocked image has no size
+PASS filter: a blocked image has no size
+PASS cross-fade: a blocked image has no size
+

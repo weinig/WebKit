@@ -653,7 +653,7 @@ void RenderElement::initializeStyle()
     // Not in the constructor: adding the client calls imageChanged() right away for a decoded image, and subclasses such as
     // RenderVideo override it.
     if (CheckedPtr image = dynamicDowncast<RenderImage>(*this))
-        image->initializeLoadedImage(protect(image->styleImage()));
+        image->initializeLoadedImage();
     styleChangeInvalidation.updateForInitialStyle();
 
     // We shouldn't have any text children that would need StyleChangeInvalidation::invalidateTextAfterChange() at this point.

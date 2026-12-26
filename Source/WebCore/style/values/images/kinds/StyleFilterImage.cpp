@@ -99,6 +99,11 @@ void FilterImage::load(CachedResourceLoader& cachedResourceLoader, const Resourc
     updateIsClientOfInput();
 }
 
+bool FilterImage::hasDecodedImage() const
+{
+    return m_image->hasDecodedImage();
+}
+
 void FilterImage::updateIsClientOfInput()
 {
     bool shouldBeClientOfInput = !clients().isEmpty() && !isPending();

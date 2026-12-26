@@ -157,7 +157,7 @@ private:
 
     bool hasReplacedLogicalHeight() const;
 
-    mutable LayoutSize m_naturalSize;
+    LayoutSize m_naturalSize;
 };
 
 } // namespace WebCore

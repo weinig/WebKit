@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<meta http-equiv="Content-Security-Policy" content="img-src 'none'">
+<title>An element replaced by an image that isn't allowed to load has no size</title>
+<script src="../../resources/testharness.js"></script>
+<script src="../../resources/testharnessreport.js"></script>
+<div id="url" style="content: url(resources/square-blue-100x100.png)"></div>
+<div id="image-set" style="content: image-set(url(resources/square-blue-100x100.png) 1x)"></div>
+<div id="filter" style="content: filter(url(resources/square-blue-100x100.png), opacity(50%))"></div>
+<div id="cross-fade" style="content: cross-fade(url(resources/square-blue-100x100.png), linear-gradient(green, green))"></div>
+<script>
+setup({ explicit_done: true });
+window.onload = () => {
+    for (const id of ["url", "image-set", "filter", "cross-fade"]) {
+        test(() => {
+            const rect = document.getElementById(id).getBoundingClientRect();
+            assert_array_equals([rect.width, rect.height], [0, 0]);
+        }, `${id}: a blocked image has no size`);
+    }
+    done();
+};
+</script>

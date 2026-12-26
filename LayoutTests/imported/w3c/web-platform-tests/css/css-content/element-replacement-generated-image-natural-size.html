@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>An element replaced by a generated image is sized by the image's natural dimensions</title>
+<link rel="author" title="Sam Weinig" href="mailto:sam@webkit.org">
+<link rel="help" href="https://drafts.csswg.org/css-content-3/#content-property">
+<link rel="help" href="https://drafts.csswg.org/css-images-3/#default-sizing">
+<link rel="help" href="https://drafts.csswg.org/css-images-4/#cross-fade-sizing">
+<script src="/resources/testharness.js"></script>
+<script src="/resources/testharnessreport.js"></script>
+<style>
+    #container { width: 200px; height: 80px; }
+</style>
+<div id="container"></div>
+<script>
+function createImageURL(width, height) {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    canvas.getContext("2d").fillRect(0, 0, width, height);
+    return canvas.toDataURL();
+}
+
+const wide = createImageURL(100, 50);
+const square = createImageURL(60, 60);
+
+const container = document.getElementById("container");
+
+async function size(t, tag, content, style = "") {
+    for (const url of [wide, square]) {
+        const image = new Image;
+        image.src = url;
+        await image.decode();
+    }
+    container.innerHTML = tag === "img" ? `<img src="${square}">` : `<${tag}></${tag}>`;
+    const element = container.firstChild;
+    element.style.cssText = style;
+    element.style.content = content;
+    t.add_cleanup(() => container.replaceChildren());
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const rect = element.getBoundingClientRect();
+    return [rect.width, rect.height];
+}
+
+const gradient = "linear-gradient(green, green)";
+for (const tag of ["div", "img"]) {
+    promise_test(async t => {
+        assert_array_equals(await size(t, tag, gradient), [300, 150]);
+    }, `${tag}: a gradient has the default object size`);
+
+    promise_test(async t => {
+        assert_array_equals(await size(t, tag, gradient, "width: 50px"), [50, 150]);
+    }, `${tag}: a gradient with a specified width has the default object height`);
+
+    promise_test(async t => {
+        assert_array_equals(await size(t, tag, gradient, "position: absolute"), [300, 150]);
+    }, `${tag}: an absolutely positioned gradient has the default object size`);
+
+    promise_test(async t => {
+        assert_array_equals(await size(t, tag, `cross-fade(url("${wide}") 50%, url("${square}"))`), [80, 55]);
+    }, `${tag}: a cross-fade of two images has their average size`);
+}
+
+promise_test(async t => {
+    const first = createImageURL(120, 40);
+    const second = createImageURL(40, 80);
+    container.innerHTML = "<div></div>";
+    t.add_cleanup(() => container.replaceChildren());
+    const element = container.firstChild;
+    element.style.content = `cross-fade(url("${first}") 50%, url("${second}"))`;
+    element.getBoundingClientRect();
+    for (const url of [first, second]) {
+        const image = new Image;
+        image.src = url;
+        await image.decode();
+    }
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const rect = element.getBoundingClientRect();
+    assert_array_equals([rect.width, rect.height], [80, 60]);
+}, "div: a cross-fade is sized again when its images load after layout");
+</script>

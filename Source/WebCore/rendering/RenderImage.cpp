@@ -365,7 +365,17 @@ NaturalDimensions RenderImage::zoomedNaturalDimensions() const
 
 bool RenderImage::shouldBeSizedByNaturalDimensions() const
 {
-    return cachedImage() && !imageErrorOccurred() && protect(m_styleImage)->canDraw(*this);
+    if (!m_styleImage || imageErrorOccurred())
+        return false;
+    if (RefPtr selectedImage = protect(m_styleImage)->selectedImage(); selectedImage && selectedImage->isGeneratedImage()) {
+        // Like an <img>, the element has no size until the images in a filter() or cross-fade() have loaded.
+        if (!selectedImage->hasDecodedImage())
+            return false;
+        // Without CSSContentReplacementForBeforeAfterEnabled, an image in the content of a ::before or ::after fills its
+        // containing block. Its renderer is anonymous, unlike that of an image that replaces an element.
+        return !isAnonymous() || style().pseudoElementType() || pageSettings().cssContentReplacementForBeforeAfterEnabled;
+    }
+    return protect(m_styleImage)->canDraw(*this);
 }
 
 std::optional<FloatSize> RenderImage::usedImageSize() const
@@ -384,6 +394,13 @@ std::optional<FloatSize> RenderImage::usedImageSize() const
     if (auto usedZoom = style().usedZoom(); usedZoom != 1)
         containerSize.scale(1 / usedZoom);
     return containerSize;
+}
+
+void RenderImage::initializeLoadedImage()
+{
+    RenderElement::initializeLoadedImage(protect(m_styleImage));
+    // Don't wait for imageChanged() to do this. It is never called for an image with nothing to load, like a gradient.
+    updateZoomedNaturalDimensions();
 }
 
 void RenderImage::setImage(RefPtr<Style::Image>&& image)

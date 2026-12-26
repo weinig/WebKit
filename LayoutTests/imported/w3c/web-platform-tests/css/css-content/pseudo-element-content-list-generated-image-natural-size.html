@@ -1,0 +1,19 @@
+<!DOCTYPE html> <!-- webkit-test-runner [ CSSContentReplacementForBeforeAfterEnabled=true ] -->
+<meta charset="utf-8">
+<title>A generated image in a pseudo-element's content list is sized by the image's natural dimensions</title>
+<link rel="author" title="Sam Weinig" href="mailto:sam@webkit.org">
+<link rel="help" href="https://drafts.csswg.org/css-content-3/#content-property">
+<link rel="help" href="https://drafts.csswg.org/css-images-3/#default-object-size">
+<link rel="match" href="pseudo-element-content-list-generated-image-natural-size-ref.html">
+<meta name="assert" content="An image in a content list is an anonymous inline replaced element. A gradient has no natural dimensions, so its size is the 300x150 default object size.">
+<style>
+div {
+  width: 400px;
+  height: 200px;
+}
+#before::before, #after::after {
+  content: "" linear-gradient(green, green);
+}
+</style>
+<div id="before"></div>
+<div id="after"></div>

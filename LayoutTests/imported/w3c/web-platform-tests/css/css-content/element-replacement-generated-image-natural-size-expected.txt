@@ -1,0 +1,11 @@
+
+PASS div: a gradient has the default object size
+PASS div: a gradient with a specified width has the default object height
+PASS div: an absolutely positioned gradient has the default object size
+PASS div: a cross-fade of two images has their average size
+PASS img: a gradient has the default object size
+PASS img: a gradient with a specified width has the default object height
+PASS img: an absolutely positioned gradient has the default object size
+PASS img: a cross-fade of two images has their average size
+PASS div: a cross-fade is sized again when its images load after layout
+

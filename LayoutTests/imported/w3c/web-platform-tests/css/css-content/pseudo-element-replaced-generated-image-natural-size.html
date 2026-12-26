@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>A pseudo-element replaced by a generated image is sized by the image's natural dimensions</title>
+<link rel="author" title="Sam Weinig" href="mailto:sam@webkit.org">
+<link rel="help" href="https://drafts.csswg.org/css-content-3/#content-property">
+<link rel="help" href="https://drafts.csswg.org/css-images-3/#default-object-size">
+<link rel="match" href="pseudo-element-replaced-generated-image-natural-size-ref.html">
+<meta name="assert" content="A gradient has no natural dimensions, so an automatic width or height of a ::checkmark it replaces comes from the 300x150 default object size.">
+<style>
+input {
+  appearance: base;
+  display: block;
+  width: 400px;
+  height: 200px;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+input:checked::checkmark {
+  content: linear-gradient(green, green);
+  display: block;
+}
+#width:checked::checkmark {
+  width: 100px;
+}
+</style>
+<input id="auto" type="checkbox" checked>
+<input id="width" type="checkbox" checked>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>A gradient in the content property is resized with its containing block</title>
+<link rel="author" title="Sam Weinig" href="mailto:sam@webkit.org">
+<link rel="help" href="https://drafts.csswg.org/css-content-3/#content-property">
+<link rel="help" href="https://drafts.csswg.org/css-sizing-4/#aspect-ratio">
+<script src="/resources/testharness.js"></script>
+<script src="/resources/testharnessreport.js"></script>
+<style>
+    #container { width: 200px; }
+    #target { display: inline-block; aspect-ratio: 1; content: linear-gradient(green, green); }
+</style>
+<div id="container"><span id="target"></span></div>
+<script>
+test(() => {
+    const container = document.getElementById("container");
+    const target = document.getElementById("target");
+    assert_equals(target.offsetWidth, 200, "width");
+    assert_equals(target.offsetHeight, 200, "height");
+    container.style.width = "120px";
+    assert_equals(target.offsetWidth, 120, "width after shrinking the container");
+    assert_equals(target.offsetHeight, 120, "height after shrinking the container");
+}, "A gradient with a preferred aspect ratio follows the width of its containing block");
+</script>

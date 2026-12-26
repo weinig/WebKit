@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<title>An element replaced by an image has no size until the image has loaded</title>
+<script src="../../resources/testharness.js"></script>
+<script src="../../resources/testharnessreport.js"></script>
+<div id="url"></div>
+<div id="image-set"></div>
+<div id="filter"></div>
+<div id="cross-fade"></div>
+<div id="cross-fade-gradient"></div>
+<script>
+// A new URL each time, so that the image is never already in the memory cache.
+const url = `url(resources/square-blue-100x100.png?${Math.random()})`;
+const images = {
+    "url": url,
+    "image-set": `image-set(${url} 1x)`,
+    "filter": `filter(${url}, opacity(50%))`,
+    "cross-fade": `cross-fade(${url}, ${url})`,
+    "cross-fade-gradient": `cross-fade(${url}, linear-gradient(green, green))`,
+};
+
+function size(id)
+{
+    const rect = document.getElementById(id).getBoundingClientRect();
+    return [rect.width, rect.height];
+}
+
+setup({ explicit_done: true });
+for (const [id, image] of Object.entries(images)) {
+    document.getElementById(id).style.content = image;
+    test(() => assert_array_equals(size(id), [0, 0]), `${id}: no size while loading`);
+}
+window.onload = () => {
+    for (const id of Object.keys(images))
+        test(() => assert_array_equals(size(id), [100, 100]), `${id}: natural size once loaded`);
+    done();
+};
+</script>

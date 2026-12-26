@@ -227,6 +227,15 @@ void CrossfadeImage::load(CachedResourceLoader& loader, const ResourceLoaderOpti
     updateIsClientOfInputs();
 }
 
+bool CrossfadeImage::hasDecodedImage() const
+{
+    return withInputs([](const auto& inputs) {
+        return std::ranges::all_of(inputs, [](const auto& input) {
+            return !input.image || protect(input.image)->hasDecodedImage();
+        });
+    });
+}
+
 void CrossfadeImage::updateIsClientOfInputs()
 {
     bool shouldBeClientOfInputs = !clients().isEmpty() && !isPending();

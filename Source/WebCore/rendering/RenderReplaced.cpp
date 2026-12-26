@@ -325,17 +325,13 @@ void RenderReplaced::computeNaturalSizeConstrainedByTransferredMinMaxSizes(Float
         naturalSize = FloatSize { naturalLogicalWidthWithDefaultObjectSizeFallback(), naturalLogicalHeightWithDefaultObjectSizeFallback() };
         preferredAspectRatio = RenderReplaced::preferredAspectRatioAsSize();
     } else {
-        bool isSizedByNaturalDimensions = this->isSizedByNaturalDimensions();
-        if (isSizedByNaturalDimensions) {
+        if (isSizedByNaturalDimensions()) {
             auto naturalDimensions = zoomedNaturalDimensions();
             auto physicalNaturalSize = FloatSize { naturalDimensions.width.value_or(0), naturalDimensions.height.value_or(0) };
             naturalSize = isHorizontalWritingMode() ? physicalNaturalSize : physicalNaturalSize.transposedSize();
         } else
             naturalSize = computeNaturalSizeForRenderer(*this);
         preferredAspectRatio = preferredAspectRatioAsSize();
-
-        if (!isSizedByNaturalDimensions && !preferredAspectRatio.isEmpty() && !naturalSize.isZero())
-            m_naturalSize = LayoutSize(isHorizontalWritingMode() ? naturalSize : naturalSize.transposedSize());
 
         // Apply object-view-box: use view box dimensions as the element's effective natural size.
         // naturalSize here is in logical coordinates; convert to physical for resolvedObjectViewBox,
